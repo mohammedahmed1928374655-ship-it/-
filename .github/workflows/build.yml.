@@ -1,0 +1,40 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract ZIP
+        run: |
+          mkdir extracted
+          unzip -q ./*.zip -d extracted
+
+      - name: Build APK
+        run: |
+          chmod +x $(find extracted -name gradlew | head -1)
+          cd $(dirname $(find "$GITHUB_WORKSPACE/extracted" -name gradlew | head -1))
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Android-APK
+          path: extracted/**/build/outputs/apk/**/*.apk
+          
